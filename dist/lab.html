@@ -81,7 +81,7 @@
         </div>
         <nav class="lab-links" aria-label="Explore bus bunching">
           <a class="scenario-jump" href="./bus-bunching.html">Bus Bunching introduction</a>
-          <a class="scenario-jump" href="./skipping-report.html">Stop-skipping report</a>
+          <a class="scenario-jump" href="#holding-or-skipping">Holding or skipping?</a>
           <a class="scenario-jump" href="#scenarioLibrary">Explore guided scenarios ↓</a>
         </nav>
       </section>
@@ -577,10 +577,13 @@
         </section>
         <section class="panel model">
           <h2>How to read this experiment</h2>
-          <p>
-            A delayed bus meets a larger queue and spends longer boarding. The bus behind meets
-            fewer passengers and catches up. Hold the trailing bus to rebuild a gap, or send the
-            delayed bus express to shorten its dwell time.
+          <p id="holding-or-skipping">
+            Holding the following bus lets the gap ahead reopen. It often gives passengers shorter
+            trips overall, though riders who were on time must sit through a delay they didn’t
+            cause. Skipping stops lets the late bus catch up without holding the others, but a rider
+            left at the stop can lose far more time waiting for the next bus. The
+            <a href="./skipping-report.html">stop-skipping analysis</a> compares both the average
+            journey and the cost to those riders.
           </p>
           <p>
             Compare interventions by resetting with the same setup and seed. Headway variation
