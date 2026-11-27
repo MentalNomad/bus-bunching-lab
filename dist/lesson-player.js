@@ -83,7 +83,7 @@ function mount(figure) {
   let frame = 0,
     running = false,
     seekTarget = null,
-    previous = 0,
+    previousFrame = null,
     lastDraw = 0;
   let furthest = 0,
     atLimit = false;
@@ -115,11 +115,13 @@ function mount(figure) {
         atLimit = advanceTimedSpeed(experiment, seekTarget - experiment.sim.time);
         if (experiment.sim.time >= seekTarget) seekTarget = null;
       } else {
-        const seconds = Math.min(0.2, (now - previous) / 1000) * Number(speed.value);
+        // Use animation timestamps throughout. The first frame can predate the Play click.
+        const elapsed =
+          previousFrame === null ? 0 : Math.max(0, Math.min(0.2, (now - previousFrame) / 1000));
         atLimit =
           speed.value === 'max'
             ? advanceMaxSpeed(experiment)
-            : advanceTimedSpeed(experiment, seconds);
+            : advanceTimedSpeed(experiment, elapsed * Number(speed.value));
       }
       if (atLimit) notice.textContent = 'Run limit reached. Rewind or reset to play again.';
     } catch (error) {
@@ -127,7 +129,7 @@ function mount(figure) {
       notice.textContent = error.message + ' Rewind or reset to play again.';
     }
     if (atLimit) pause();
-    previous = now;
+    previousFrame = now;
     if (now - lastDraw >= 60 || (!running && seekTarget === null)) {
       draw();
       lastDraw = now;
@@ -151,7 +153,7 @@ function mount(figure) {
   play.onclick = () => {
     if (running || seekTarget !== null) pause();
     else {
-      previous = performance.now();
+      previousFrame = null;
       running = true;
       frame = requestAnimationFrame(tick);
     }

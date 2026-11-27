@@ -2,6 +2,8 @@
 
 An interactive browser simulation for exploring why buses bunch and what dispatch interventions cost passengers. A delayed bus encounters more waiting riders, takes longer to board them, and falls further behind. The following bus finds smaller queues and catches up.
 
+Start with the [playable introduction](https://bus-bunching.wandering.by/) to see how random arrivals or a single four-second delay can break even spacing. Use the [full lab](https://bus-bunching.wandering.by/lab.html) to try your own interventions. The [skipping report](https://bus-bunching.wandering.by/skipping-report.html) compares skipping and holding using passenger journey times.
+
 ## Credits
 
 Project author and direction: [MentalNomad](https://github.com/MentalNomad). Coding and testing were performed by GPT-6.1 Sol and GPT-6 Astra under the author's direction.

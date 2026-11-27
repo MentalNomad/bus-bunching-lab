@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare four stop-skipping policies with holding, and see how each changes waiting and travel time for individual passengers."
+    />
+    <title>When does skipping a stop beat holding? · Bus Bunching Lab</title>
+    <link rel="stylesheet" href="./introduction.css" />
+    <link rel="stylesheet" href="./skipping-study/report.css" />
+  </head>
+  <body class="study">
+    <a class="skip" href="#report">Skip to report</a>
+    <header class="masthead">
+      <a class="brand" href="./bus-bunching.html"><span aria-hidden="true">↻</span> Bus Bunching</a>
+      <nav aria-label="Site navigation">
+        <a href="./bus-bunching.html">Introduction</a><a href="./lab.html">Simulation lab</a>
+      </nav>
+    </header>
+    <main id="report">
+      <article>
+        <header class="study-intro">
+          <p class="byline">
+            Simulation study · <time datetime="2026-11-18">18 November 2026</time>
+          </p>
+          <h1>When does skipping a stop beat holding?</h1>
+          <p>
+            On a 12-stop loop with four buses, consecutive skips saved
+            <b>82.3 seconds per passenger</b> against the best tested hold when arrivals were
+            Poisson at two riders per minute per stop, every trip was two stops, and a true bypass
+            avoided 12 seconds of braking plus 12 seconds of acceleration. The same settings favored
+            a short announced skip by 20.3 seconds.
+          </p>
+          <p>
+            Under those same conditions, 30.6% of riders took longer with consecutive skips. With
+            random ride lengths in another setting, holding won.
+          </p>
+        </header>
+        <figure>
+          <img
+            src="./skipping-study/mixed-validation.png"
+            alt="Savings were largest for consecutive skips, followed by alternating skips, the event pattern and the short announced skip."
+          />
+          <figcaption>
+            Forty fresh demand seeds per setting. Bars show pointwise 95% paired intervals against
+            the hold with the lowest validation mean.
+          </figcaption>
+        </figure>
+        <nav class="contents" aria-label="Report sections">
+          <a href="#results">Scenario recipes</a><a href="#riders">Passenger effects</a
+          ><a href="#methods">Methods</a><a href="#reproduce">Study data</a>
+        </nav>
+        <h2 id="results">Settings to try</h2>
+        <p>
+          Each link opens an exact scenario JSON. In the
+          <a href="./lab.html#scenarioLibrary">lab’s Scenario Library</a>, choose
+          <b>Import scenario</b>, save the text as a preset, load it, then choose
+          <b>Run to cutoff &amp; drain</b>. Use the linked holding recipe for a matched comparison.
+          Each randomized recipe contains the first validation seed. The stochastic results are
+          averages over validation seeds. An individual seed can give a different result.
+        </p>
+        <p>
+          Journey times include the initial wait. A negative skip-minus-hold difference means the
+          average passenger finished sooner with skipping. The final column repeats the comparison
+          with both braking and acceleration penalties set to zero. The tables use the study’s
+          archived model. The download below includes that exact runtime.
+        </p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="results">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Strategy and importable recipe</th>
+                <th scope="col">Skip, s</th>
+                <th scope="col">Best hold, s</th>
+                <th scope="col">Skip − hold, s</th>
+                <th scope="col">No recovery, s</th>
+                <th scope="col">Actual bypasses</th>
+                <th scope="col">Skip − best hold with 0+0 s</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/mixed/recipes/FR-3-3-25-120-900-5_alternating.json"
+                    >Alternating skips</a
+                  ><small
+                    >fixed, 3/min/stop · 1–5 stops · 25 s travel · 5+5 s maneuvers · 120 s
+                    disruption at 15 min</small
+                  >
+                </th>
+                <td>365.7</td>
+                <td>
+                  426.3<small
+                    ><a href="./skipping-study/mixed/recipes/FR-3-3-25-120-900-5_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-60.6</b><small>95% [-70.3, -50.9]</small></td>
+                <td>431.5</td>
+                <td>7.2</td>
+                <td>-34.6</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/mixed/recipes/PF-2-2-20-120-900-12_consecutive.json"
+                    >Consecutive skips</a
+                  ><small
+                    >Poisson, 2/min/stop · 2 stops · 20 s travel · 12+12 s maneuvers · 120 s
+                    disruption at 15 min</small
+                  >
+                </th>
+                <td>285.8</td>
+                <td>
+                  368.1<small
+                    ><a href="./skipping-study/mixed/recipes/PF-2-2-20-120-900-12_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-82.3</b><small>95% [-95.0, -69.6]</small></td>
+                <td>376.0</td>
+                <td>27.8</td>
+                <td>-11.5</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/mixed/recipes/PF-2-2-20-120-900-12_short-notice.json"
+                    >Short announced skip</a
+                  ><small
+                    >Poisson, 2/min/stop · 2 stops · 20 s travel · 12+12 s maneuvers · 120 s
+                    disruption at 15 min</small
+                  >
+                </th>
+                <td>347.8</td>
+                <td>
+                  368.1<small
+                    ><a href="./skipping-study/mixed/recipes/PF-2-2-20-120-900-12_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-20.3</b><small>95% [-29.4, -11.2]</small></td>
+                <td>376.0</td>
+                <td>8.8</td>
+                <td>+13.7</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/mixed/recipes/FR-3-3-25-120-900-12_event-pattern.json"
+                    >Event-triggered pattern</a
+                  ><small
+                    >fixed, 3/min/stop · 1–5 stops · 25 s travel · 12+12 s maneuvers · 120 s
+                    disruption at 15 min</small
+                  >
+                </th>
+                <td>444.2</td>
+                <td>
+                  479.1<small
+                    ><a href="./skipping-study/mixed/recipes/FR-3-3-25-120-900-12_cost-hold.json"
+                      >Passenger-cost hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-34.9</b><small>95% [-49.6, -20.3]</small></td>
+                <td>488.5</td>
+                <td>0.2</td>
+                <td>-0.2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          In the consecutive-skip case, buses actually bypassed 27.8 stops per run by minute 60,
+          avoiding about 667 fleet maneuver seconds. The mean passenger saving fell from 82.3 to
+          11.5 seconds when both maneuver costs were set to zero. The short announced skip switched
+          from a 20.3-second gain to a 13.7-second loss. Disabling maneuver costs changes the whole
+          timetable, queues, cohorts and recovery decisions. These paired experiments within each
+          physical setting measure the resulting policy ranking.
+        </p>
+        <p>
+          The event-triggered pattern improved passenger time while averaging only 0.2 actual
+          bypasses. Announcing the pattern changes which passengers board even when accepted
+          drop-offs require stopping or the plan ends early. Its measured gain applies to that
+          entire policy. A complete accounting of wait, onboard time, p95 and denied boardings is in
+          the <a href="./skipping-study/comparisons.csv">comparison table</a>.
+        </p>
+        <h2 id="first-search">Where the first search held up, and where it failed</h2>
+        <p>
+          The first search paired Poisson arrivals with random rides. On 24 fresh seeds, the
+          consecutive rule lost 26.0 seconds per passenger against the best hold in its selected
+          setting. Short notice and event control finished close to holding in theirs. Alternating
+          skips gained 16.9 seconds on average, with weaker evidence than in the 40-seed
+          mixed-distribution cases.
+        </p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="first-search">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Strategy and importable recipe</th>
+                <th scope="col">Skip, s</th>
+                <th scope="col">Best hold, s</th>
+                <th scope="col">Skip − hold, s</th>
+                <th scope="col">No recovery, s</th>
+                <th scope="col">Actual bypasses</th>
+                <th scope="col">Skip − best hold with 0+0 s</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/P-3-2-40-180-1200-5_alternating.json"
+                    >Alternating skips</a
+                  ><small
+                    >Poisson, 3/min/stop · 1–3 stops · 40 s travel · 5+5 s maneuvers · 180 s
+                    disruption at 20 min</small
+                  >
+                </th>
+                <td>519.4</td>
+                <td>
+                  536.3<small
+                    ><a href="./skipping-study/recipes/P-3-2-40-180-1200-5_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-16.9</b><small>95% [-32.9, -0.8]</small></td>
+                <td>537.0</td>
+                <td>10.9</td>
+                <td>+10.8</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/P-3-2-40-180-1200-5_consecutive.json"
+                    >Consecutive skips</a
+                  ><small
+                    >Poisson, 3/min/stop · 1–3 stops · 40 s travel · 5+5 s maneuvers · 180 s
+                    disruption at 20 min</small
+                  >
+                </th>
+                <td>562.3</td>
+                <td>
+                  536.3<small
+                    ><a href="./skipping-study/recipes/P-3-2-40-180-1200-5_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>+26.0</b><small>95% [+13.8, +38.3]</small></td>
+                <td>537.0</td>
+                <td>16.9</td>
+                <td>+29.7</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/P-1-2-40-60-1200-12_short-notice.json"
+                    >Short announced skip</a
+                  ><small
+                    >Poisson, 1/min/stop · 1–3 stops · 40 s travel · 12+12 s maneuvers · 60 s
+                    disruption at 20 min</small
+                  >
+                </th>
+                <td>310.9</td>
+                <td>
+                  309.5<small
+                    ><a href="./skipping-study/recipes/P-1-2-40-60-1200-12_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>+1.4</b><small>95% [-8.4, +11.2]</small></td>
+                <td>325.7</td>
+                <td>0.7</td>
+                <td>+37.5</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/P-1-2-40-60-1200-12_event-pattern.json"
+                    >Event-triggered pattern</a
+                  ><small
+                    >Poisson, 1/min/stop · 1–3 stops · 40 s travel · 12+12 s maneuvers · 60 s
+                    disruption at 20 min</small
+                  >
+                </th>
+                <td>308.7</td>
+                <td>
+                  309.5<small
+                    ><a href="./skipping-study/recipes/P-1-2-40-60-1200-12_two-gap-hold.json"
+                      >Two-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-0.8</b><small>95% [-10.6, +8.9]</small></td>
+                <td>325.7</td>
+                <td>3.1</td>
+                <td>+29.5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 id="fixed-examples">Four repeatable examples with fixed arrivals and rides</h2>
+        <p>
+          These are exact deterministic examples selected during the search and replayed. Their
+          results depend on the timing of the disruption and the synchronized arrival pattern.
+          Replaying the same setting adds no independent statistical evidence.
+        </p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="fixed-examples">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Strategy and importable recipe</th>
+                <th scope="col">Skip, s</th>
+                <th scope="col">Best hold, s</th>
+                <th scope="col">Skip − hold, s</th>
+                <th scope="col">No recovery, s</th>
+                <th scope="col">Actual bypasses</th>
+                <th scope="col">Skip − best hold with 0+0 s</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/F-3-2-40-180-1200-12_alternating.json"
+                    >Alternating skips</a
+                  ><small
+                    >fixed, 3/min/stop · 2 stops · 40 s travel · 12+12 s maneuvers · 180 s
+                    disruption at 20 min</small
+                  >
+                </th>
+                <td>400.8</td>
+                <td>
+                  444.2<small
+                    ><a href="./skipping-study/recipes/F-3-2-40-180-1200-12_cost-hold.json"
+                      >Passenger-cost hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-43.5</b></td>
+                <td>466.5</td>
+                <td>5.0</td>
+                <td>-19.5</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/F-2-2-20-120-900-12_consecutive.json"
+                    >Consecutive skips</a
+                  ><small
+                    >fixed, 2/min/stop · 2 stops · 20 s travel · 12+12 s maneuvers · 120 s
+                    disruption at 15 min</small
+                  >
+                </th>
+                <td>231.0</td>
+                <td>
+                  275.8<small
+                    ><a href="./skipping-study/recipes/F-2-2-20-120-900-12_gap-hold.json"
+                      >Forward-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-44.8</b></td>
+                <td>282.4</td>
+                <td>10.0</td>
+                <td>+5.8</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/F-2-2-20-120-900-12_short-notice.json"
+                    >Short announced skip</a
+                  ><small
+                    >fixed, 2/min/stop · 2 stops · 20 s travel · 12+12 s maneuvers · 120 s
+                    disruption at 15 min</small
+                  >
+                </th>
+                <td>226.4</td>
+                <td>
+                  275.8<small
+                    ><a href="./skipping-study/recipes/F-2-2-20-120-900-12_gap-hold.json"
+                      >Forward-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-49.4</b></td>
+                <td>282.4</td>
+                <td>2.0</td>
+                <td>+57.8</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="./skipping-study/recipes/F-3-2-40-180-1200-5_event-pattern.json"
+                    >Event-triggered pattern</a
+                  ><small
+                    >fixed, 3/min/stop · 2 stops · 40 s travel · 5+5 s maneuvers · 180 s disruption
+                    at 20 min</small
+                  >
+                </th>
+                <td>322.6</td>
+                <td>
+                  368.5<small
+                    ><a href="./skipping-study/recipes/F-3-2-40-180-1200-5_gap-hold.json"
+                      >Forward-gap hold</a
+                    ></small
+                  >
+                </td>
+                <td><b>-45.9</b></td>
+                <td>383.3</td>
+                <td>3.0</td>
+                <td>-10.6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 id="riders">Who waits longer?</h2>
+        <p>
+          The complete-journey average can improve while individual passengers lose time. In the
+          consecutive-skip case, 30.6% of matched riders took longer than under the two-gap hold.
+          Its average gain came mainly from shorter queues: 80.4 seconds less waiting and 1.9
+          seconds less aboard per passenger. Announcing one short skip reduced both components, by
+          13.4 and 6.9 seconds respectively.
+        </p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="riders">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Forty-seed case</th>
+                <th scope="col">Riders worse off</th>
+                <th scope="col">Most policy denials for one rider</th>
+                <th scope="col">Longest usable-service gap, skipping (s)</th>
+                <th scope="col">Longest usable-service gap, holding (s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Alternating skips</th>
+                <td>33.6%</td>
+                <td>5</td>
+                <td>1,208.8</td>
+                <td>716.3</td>
+              </tr>
+              <tr>
+                <th scope="row">Consecutive skips</th>
+                <td>30.6%</td>
+                <td>6</td>
+                <td>1,116.1</td>
+                <td>683.8</td>
+              </tr>
+              <tr>
+                <th scope="row">Short announced skip</th>
+                <td>22.6%</td>
+                <td>4</td>
+                <td>708.4</td>
+                <td>683.8</td>
+              </tr>
+              <tr>
+                <th scope="row">Event-triggered pattern</th>
+                <td>31.8%</td>
+                <td>1</td>
+                <td>705.6</td>
+                <td>733.4</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Rider percentages pool the same passenger IDs across matched seeds. Each service-gap
+          column averages the maximum completed stop/destination interval in each run through minute
+          60. An opportunity is an actual boarding or a departure with room for that destination.
+          The denial maximum counts encounters through minute 60 across all 40 runs. Individual
+          journey outcomes include the drain. These constraints differ by policy: the spatial rules
+          reserve a full-service bus, while the event pattern additionally screens predicted
+          coverage and repeated denials.
+          <a href="./skipping-study/rider-effects.json">Individual comparison counts by seed</a>.
+        </p>
+        <h2 id="methods">What was compared</h2>
+        <p>
+          All arms start with four evenly spaced buses, unlimited capacity, overtaking, two seconds
+          boarding and one second alighting per person. Fixed door overhead is zero. A genuinely
+          bypassed stop saves both configured maneuver penalties. Buses still travel the entire
+          segment. Empty served stops, required drop-offs, and stops converted from a bypass by a
+          hold pay both penalties. All times and rates are illustrative.
+        </p>
+        <p>
+          Bus 1 receives the specified hold at the disruption. Recovery starts five minutes later.
+          The four holding alternatives are coordinated one-time holds of the same duration on the
+          other three buses, bounded forward-gap holding, 30-second two-gap holds, and
+          event-triggered passenger-cost holding (up to 60 seconds per action, 900 seconds per bus,
+          zero cooldown). The no-recovery arm receives only the original disruption. Both spatial
+          holding and spatial skipping use five-second checks. Event controllers share the same
+          control window. Spatial checks include the final 3,600-second timestamp and existing plans
+          finish under their own rules. Temporal control ends at that boundary.
+        </p>
+        <p>
+          Alternating service starts above 1.25 times ideal spatial spacing. Consecutive service
+          uses the same trigger and skips a number of locations based on the excess gap. The short
+          announced policy tests both gaps, gives one location of notice, then skips one and serves
+          one. The event pattern uses one location of notice, alternating service over up to six
+          locations, an eligible-follower forecast and service safeguards. All four honor
+          destinations already accepted. This compares specific policies and schedules. Holding has
+          not been optimized over every possible dispatch rule.
+        </p>
+        <h2 id="design">Design, uncertainty and reproducibility</h2>
+        <p>
+          The study ran 4,534 simulations. In the first stage, 32 physical/demand settings crossed
+          fixed or Poisson/random demand with 5+5 or 12+12 second penalties. Screening used three
+          stochastic seeds and one run per deterministic case. After seeing mixed Poisson/random
+          results, a second search tested 24 settings with either fixed arrivals and random rides,
+          or Poisson arrivals and fixed rides. It used eight separate screening seeds. For each skip
+          variant and demand class specified by each runner stage, selection took the largest gain
+          over the lowest mean among the four holds, requiring at least one actual bypass and a gain
+          versus no recovery. The mixed stage selected one setting per variant across its two
+          distributions. Fresh seed blocks of 24 and 40 tested the selected stochastic cases. Each
+          selected setting was also repeated with both maneuver penalties at zero. All selected
+          cases, including failed validations, are shown above.
+        </p>
+        <p>
+          Within each cell and seed, physical inputs, disruption, ordered passenger births (ID,
+          time, origin and destination), and cohort IDs must match. The cohort includes everyone
+          waiting or aboard immediately before the disruption and everyone who arrives through
+          minute 60, inclusive. New arrivals then cease and remaining journeys drain under the
+          existing plan rules. This measures recovery over a finite arrival period. All complete
+          their journeys. Times include original queue wait, boarding, travel, holds and alighting.
+          Queue, onboard and total time were independently checked against population integrals at
+          cutoff and after drain. Raw data retain unfinished counts and accrued time at cutoff.
+          Automatic hold counters exclude scripted manual holds. A bypass count refers to bus
+          departures through minute 60.
+        </p>
+        <p>
+          Each stochastic mean gives equal weight to each seed. Differences pair the same seed
+          across policies. The best hold has the lowest mean across the entire validation group. The
+          CSV also gives pooled passenger-weighted differences, mean passenger-hours per run, and
+          wins by seed against each comparator. Pointwise intervals use a paired Student t
+          approximation. For a stronger claim across the two searches, we also checked each skip
+          against all four holds and no recovery using mean difference + 4.2 standard errors. This
+          conservative bound covers the 40 primary stochastic contrasts under the paired t
+          approximation with a Bonferroni adjustment. The zero-penalty comparisons are sensitivity
+          checks. The four mixed-stage selections do not all clear this stronger test. Uncertainty
+          describes variation in simulated demand. It excludes real-world calibration error.
+        </p>
+        <p>
+          Alternating skips, consecutive skips and the event pattern clear the stronger test in
+          their 40-seed cases. Short notice beat the best hold on 34 of 40 seeds and averaged a
+          20.3-second gain. One of its five conservative upper bounds reached +0.2 seconds, so its
+          family-wide result is less certain.
+        </p>
+        <h2 id="reproduce">Reproduce the simulations</h2>
+        <p>
+          The study archive contains both search designs and seed lists, raw screening and
+          validation runs, all 52 scenario recipes, passenger comparisons, and the code used to
+          produce the tables and figure. The study used the model at revision
+          <code>0d36a6b</code> with the controller and stop-decision corrections described in the
+          included implementation record.
+        </p>
+        <p>
+          <a download href="./skipping-study/study.zip">Download the full study (ZIP)</a> ·
+          <a download href="./skipping-study/comparisons.csv"
+            >Download the policy comparisons (CSV)</a
+          >
+        </p>
+        <details>
+          <summary>Run the study again</summary>
+          <p>
+            Extract the archive and run these commands in its directory with Node 24.22.1. The final
+            command uses Python with Matplotlib.
+          </p>
+          <pre><code>node study.mjs screen
+node study.mjs validate
+node study.mjs screen-mixed
+node study.mjs validate-mixed
+node rider-effects.mjs
+python report.py</code></pre>
+        </details>
+      </article>
+    </main>
+    <footer>
+      <a href="./bus-bunching.html">Read the introduction</a> ·
+      <a href="./lab.html#scenarioLibrary">Explore the Scenario Library</a>
+    </footer>
+  </body>
+</html>

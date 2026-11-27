@@ -33,7 +33,7 @@ test('every downloadable example uses one complete language and reproduces its p
 
 test('the lab, importer and guide present one language without model-conversion controls', async () => {
   const names = [
-    'index.html',
+    'lab.html',
     'scenario-guide.html',
     'scenario-ui.js',
     'model-ui.js',

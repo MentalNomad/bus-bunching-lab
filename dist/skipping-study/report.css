@@ -1,0 +1,133 @@
+.study main,
+.study footer {
+  width: min(68rem, 92%);
+  margin: 0 auto;
+}
+.study h1,
+.study h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: normal;
+  text-wrap: balance;
+}
+.study h1 {
+  max-width: 17ch;
+  font-size: clamp(2.8rem, 6vw, 5.25rem);
+}
+.study .study-intro {
+  padding: clamp(2.4rem, 6vw, 5rem) 0 0;
+}
+.study .byline {
+  margin: 0 0 0.85rem;
+  color: #526857;
+}
+.study p {
+  max-width: 78ch;
+  margin: 1rem 0;
+}
+.study .study-intro h1 + p {
+  max-width: 69ch;
+  font-size: clamp(1.15rem, 2vw, 1.38rem);
+  line-height: 1.48;
+}
+.study h2 {
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  font-size: clamp(1.8rem, 3.3vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  scroll-margin-top: 1rem;
+}
+.study .contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.4rem;
+  padding: 1rem 0;
+}
+.study .contents a {
+  text-decoration: underline;
+}
+.study figure {
+  margin: 1.5rem 0 0;
+  max-width: 50rem;
+  padding: clamp(0.6rem, 2vw, 1.5rem);
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 0.7rem;
+}
+.study figure img {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+}
+.study figcaption {
+  color: #456050;
+  background: none;
+  padding: 0.6rem 0 0;
+  font-size: 0.88rem;
+  font-weight: normal;
+  line-height: 1.5;
+}
+.study .scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.3rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+.study table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  background: white;
+}
+.study td,
+.study th {
+  vertical-align: top;
+  padding: 0.85rem 0.75rem;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+}
+.study thead th {
+  background: #e7eee1;
+}
+.study th:first-child {
+  text-align: left;
+  min-width: 13rem;
+}
+.study th[scope='row'] {
+  color: var(--green);
+}
+.study small {
+  display: block;
+  font-size: 0.83rem;
+  line-height: 1.4;
+  margin-top: 0.2rem;
+  color: #475e50;
+  font-weight: normal;
+}
+.study tr:last-child td,
+.study tr:last-child th[scope='row'] {
+  border-bottom: none;
+}
+.study details {
+  margin-block: 1.3rem;
+}
+.study summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.study pre {
+  overflow-x: auto;
+  padding: 1rem;
+  background: #e9eee3;
+  line-height: 1.6;
+}
+.study footer {
+  margin-top: 3rem;
+  padding: 2rem 0 3rem;
+  border-top: 1px solid var(--rule);
+}

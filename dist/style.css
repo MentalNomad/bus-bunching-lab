@@ -1055,6 +1055,12 @@ button[hidden] {
 .brand-title {
   font-size: 23px;
 }
+.lab-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 18px;
+}
 .scenario-jump {
   color: #315848;
   font-size: 14px;
@@ -1087,6 +1093,9 @@ button[hidden] {
   .scenario-jump {
     display: inline-block;
     margin: 0 0 8px;
+  }
+  .lab-links {
+    justify-content: flex-start;
   }
 }
 @media (max-width: 700px) {

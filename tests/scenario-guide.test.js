@@ -89,7 +89,7 @@ test('guide assets, downloads, and navigation work below a hosting subpath', asy
     local.hash = '';
     await access(local);
   }
-  assert.match(guide, /href="\.\/index\.html#scenarioLibrary"\s+target="_blank"\s+rel="noopener"/);
+  assert.match(guide, /href="\.\/lab\.html#scenarioLibrary"\s+target="_blank"\s+rel="noopener"/);
   assert.match(guide, /Open a new lab tab/);
 });
 
