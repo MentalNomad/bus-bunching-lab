@@ -47,10 +47,25 @@ function initialize() {
   $('bus').innerHTML = sim.buses
     .map((b) => `<option value="${b.id}">Bus ${b.id + 1}</option>`)
     .join('');
+  $('busList').innerHTML = sim.buses
+    .map(
+      (b) => `<div class="bus-card">
+        <span class="bus-dot" style="background:${colors[b.id]}"></span>
+        <div>
+          <strong>Bus ${b.id + 1} <span id="busRiders${b.id}" style="font-weight:400"></span></strong>
+          <span id="busState${b.id}"></span>
+          <div class="bus-card-footer">
+            <small class="bus-gaps" id="busGaps${b.id}" tabindex="0" data-help="Spatial distance in stop intervals. Immediate neighbors retain a full circular gap at tied positions. Target is stops divided by buses. Speeding this bus closes its forward gap and opens its rear gap; holding does the reverse."></small>
+            <a href="#bus-${b.id + 1}-graphs" aria-label="Graphs for Bus ${b.id + 1}">Graphs</a>
+          </div>
+        </div>
+      </div>`,
+    )
+    .join('');
   $('busCharts').innerHTML = sim.buses
     .map(
       (b) =>
-        `<article class="bus-chart"><h3 style="color:${colors[b.id]}">● Bus ${b.id + 1}</h3><h4>Time stopped per station</h4><p>Service + holding · seconds · sampled on departure</p><div class="chart-numbers dwell-numbers" id="dwellNumbers${b.id}"></div><canvas id="dwell${b.id}" role="img" aria-label="Bus ${b.id + 1} dwell time graph"></canvas><div class="chart-key dwell-key">● Served stop &nbsp; ━ 3-stop average &nbsp; ┄ ${sim.c.stops}-stop average</div><h4>Cumulative queue wait per passenger at boarding</h4><p>Initial queue wait · seconds · sampled at boarding</p><div class="chart-numbers" id="waitNumbers${b.id}"></div><canvas id="wait${b.id}" role="img" aria-label="Bus ${b.id + 1} passenger wait graph"></canvas><div class="chart-key">● Observation &nbsp; ━ Trailing average</div></article>`,
+        `<article class="bus-chart"><h3 id="bus-${b.id + 1}-graphs" tabindex="-1" style="color:${colors[b.id]}">● Bus ${b.id + 1}</h3><h4>Time stopped per station</h4><p>Service + holding · seconds · sampled on departure</p><div class="chart-numbers dwell-numbers" id="dwellNumbers${b.id}"></div><canvas id="dwell${b.id}" role="img" aria-label="Bus ${b.id + 1} dwell time graph"></canvas><div class="chart-key dwell-key">● Served stop &nbsp; ━ 3-stop average &nbsp; ┄ ${sim.c.stops}-stop average</div><h4>Cumulative queue wait per passenger at boarding</h4><p>Initial queue wait · seconds · sampled at boarding</p><div class="chart-numbers" id="waitNumbers${b.id}"></div><canvas id="wait${b.id}" role="img" aria-label="Bus ${b.id + 1} passenger wait graph"></canvas><div class="chart-key">● Observation &nbsp; ━ Trailing average</div></article>`,
     )
     .join('');
   $('expressValue').max = sim.c.stops - 1;
@@ -333,6 +348,13 @@ $('window').onchange = () => {
   if (!$('window').checkValidity()) $('window').value = 20;
   renderCharts();
 };
+$('busList').addEventListener('click', (event) => {
+  if (
+    event.target.closest('a') &&
+    !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+  )
+    $('busCharts').closest('details').open = true;
+});
 function route() {
   const n = sim.c.stops,
     cx = 330,
@@ -403,28 +425,30 @@ function route() {
   $('planLegend').textContent = selectedBus.servicePlan
     ? `Bus ${selectedBus.id + 1} next-encounter preview: ${selectedBus.servicePlan?.type === 'dropoff' ? 'drop-offs allowed; no new boarding.' : '× planned skip · gold ring protects an accepted drop-off. The plan may end earlier on recovery or its time cap.'}`
     : 'Choose a bus in the dispatch desk to preview its announced pattern and protected drop-offs.';
-  $('busList').innerHTML = sim.buses
-    .map((b) => {
-      let state =
-        b.phase === 'travel'
-          ? `${b.roadBlocked ? 'Following a slower bus · ' : ''}To stop ${b.target + 1}`
-          : b.phase === 'hold' && b.stoppingUntil > sim.time
-            ? `Slowing into stop · ${Math.ceil(b.stoppingUntil - sim.time)}s left`
-            : b.phase === 'hold' &&
-                b.overheadUntil > sim.time &&
-                Math.max(b.holdUntil, b.autoHoldUntil ?? 0) <= sim.time
-              ? `Stop overhead · ${Math.ceil(b.overheadUntil - sim.time)}s left`
-              : b.phase === 'hold'
-                ? `Holding · ${Math.ceil(Math.max(0, Math.max(b.holdUntil, b.autoHoldUntil ?? 0) - sim.time))}s left`
-                : `${b.service?.kind === 'off' ? 'Debarking' : 'Boarding'} · stop ${b.target + 1}`;
-      if (b.holdUntil > sim.time && b.phase !== 'travel' && b.phase !== 'hold')
-        state += ` · hold ${Math.ceil(b.holdUntil - sim.time)}s left`;
-      if (b.pendingHold) state += ` · hold ${b.pendingHold}s queued`;
-      if (b.servicePlan) state += ' · ' + sim.serviceStatus(b);
-      const gaps = sim.gaps(b);
-      return `<div class="bus-card"><span class="bus-dot" style="background:${colors[b.id]}"></span><div><strong>Bus ${b.id + 1} <span style="font-weight:400">· ${b.load.length + (b.service?.kind === 'on' ? 1 : 0)} riding</span></strong>${state}<small class="bus-gaps" tabindex="0" data-help="Spatial distance in stop intervals. Immediate neighbors retain a full circular gap at tied positions. Target is stops divided by buses. Speeding this bus closes its forward gap and opens its rear gap; holding does the reverse.">Ahead ${gaps.ahead.toFixed(2)} · behind ${gaps.behind.toFixed(2)} · target ${(sim.c.stops / sim.c.buses).toFixed(2)}</small></div></div>`;
-    })
-    .join('');
+  for (const b of sim.buses) {
+    let state =
+      b.phase === 'travel'
+        ? `${b.roadBlocked ? 'Following a slower bus · ' : ''}To stop ${b.target + 1}`
+        : b.phase === 'hold' && b.stoppingUntil > sim.time
+          ? `Slowing into stop · ${Math.ceil(b.stoppingUntil - sim.time)}s left`
+          : b.phase === 'hold' &&
+              b.overheadUntil > sim.time &&
+              Math.max(b.holdUntil, b.autoHoldUntil ?? 0) <= sim.time
+            ? `Stop overhead · ${Math.ceil(b.overheadUntil - sim.time)}s left`
+            : b.phase === 'hold'
+              ? `Holding · ${Math.ceil(Math.max(0, Math.max(b.holdUntil, b.autoHoldUntil ?? 0) - sim.time))}s left`
+              : `${b.service?.kind === 'off' ? 'Debarking' : 'Boarding'} · stop ${b.target + 1}`;
+    if (b.holdUntil > sim.time && b.phase !== 'travel' && b.phase !== 'hold')
+      state += ` · hold ${Math.ceil(b.holdUntil - sim.time)}s left`;
+    if (b.pendingHold) state += ` · hold ${b.pendingHold}s queued`;
+    if (b.servicePlan) state += ' · ' + sim.serviceStatus(b);
+    const gaps = sim.gaps(b);
+    $('busRiders' + b.id).textContent =
+      `· ${b.load.length + (b.service?.kind === 'on' ? 1 : 0)} riding`;
+    $('busState' + b.id).textContent = state;
+    $('busGaps' + b.id).textContent =
+      `Ahead ${gaps.ahead.toFixed(2)} · behind ${gaps.behind.toFixed(2)} · target ${(sim.c.stops / sim.c.buses).toFixed(2)}`;
+  }
 }
 function chart(canvas, data, view, color, axisMax, options = {}) {
   const rect = canvas.getBoundingClientRect(),

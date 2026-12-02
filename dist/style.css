@@ -365,9 +365,18 @@ button.subtle {
   margin-top: 4px;
   flex-shrink: 0;
 }
-.bus-gaps {
-  display: block;
+.bus-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
   margin-top: 5px;
+}
+.bus-card-footer a {
+  color: var(--green);
+  text-underline-offset: 2px;
+}
+.bus-gaps {
   color: #596d51;
   line-height: 1.5;
 }
@@ -552,6 +561,7 @@ canvas {
 }
 .bus-chart h3 {
   font-size: 16px;
+  scroll-margin-top: 16px;
 }
 .bus-chart h4 {
   font-size: 13px;
