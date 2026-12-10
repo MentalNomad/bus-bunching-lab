@@ -25,7 +25,7 @@ These are illustrative default outcomes for seed 42, not an optimized policy or 
 | two-gap-holds          | 4 fixed             |              0.930 |                 512.7 |                               517.4 |  -0.9% |               0 |
 | dropoff                | 4 fixed             |              0.060 |                 466.4 |                               517.4 |  -9.9% |               0 |
 | announced-express      | 4 fixed             |              1.077 |                 552.5 |                               517.4 |   6.8% |               8 |
-| temporal-recovery      | 1 fixed             |              0.573 |                 240.8 |                               288.8 | -16.6% |               0 |
+| temporal-recovery      | 1 fixed             |              0.576 |                 239.1 |                               288.8 | -17.2% |               0 |
 | temporal-boarding      | 4 fixed             |              0.243 |                 475.7 |                               517.4 |  -8.1% |               0 |
 | temporal-pattern       | 4 fixed             |              0.686 |                 491.1 |                               517.4 |  -5.1% |               1 |
 | physical-assumptions   | 1–7 random          |              0.180 |                1605.7 |                              1605.7 |   0.0% |               0 |
@@ -33,7 +33,7 @@ These are illustrative default outcomes for seed 42, not an optimized policy or 
 | dropoff-overcorrection | 4 fixed             |              0.191 |                 727.0 |                               517.4 |  40.5% |               0 |
 | guarded-holds          | 1–7 random          |              1.614 |                 644.5 |                               644.5 |   0.0% |               0 |
 
-**Compare each result with its matching uncontrolled column.** The `temporal-recovery` lesson uses one-stop rides; most other fixed-demand lessons use four-stop rides. Its 240.8-second mean is a 16.6% improvement over its own 288.8-second baseline. Changing only its ride length to four stops gives 522.8 seconds with recovery versus 517.4 without (1.0% slower). These are different teaching conditions, so raw means across those rows do not measure policy superiority. Random ride lengths are uniformly drawn from 1–7 stops in the listed random lessons.
+The table was rerun on 18 November 2026. The `temporal-recovery` lesson uses one-stop rides and averages 239.1 seconds per passenger, a 17.2% improvement over its own 288.8-second baseline. Changing only its ride length to four stops gives 522.8 seconds with recovery and 517.4 without (1.0% slower). Compare policies on the same route and ride distribution. Random ride lengths are uniformly drawn from 1–7 stops in the listed random lessons.
 
 ## What changed and why
 

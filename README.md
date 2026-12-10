@@ -8,6 +8,10 @@ Start with the [playable introduction](https://bus-bunching.wandering.by/) to se
 
 Project author and direction: [MentalNomad](https://github.com/MentalNomad). Coding and testing were performed by GPT-6.1 Sol and GPT-6 Astra under the author's direction.
 
+## Replaying an older saved lesson
+
+From a checkout with Git history, run `node tools/replay-archived.mjs saved.json 3600` to replay a version 1 or 2 recipe through 3,600 simulated seconds. The tool also accepts a saved experiment copy. Omitting the time uses the copy's saved clock, or one hour for a recipe. It reads the original runtime from local Git revision `f75b0666` and prints the summary and individual completed journeys. Old recovery rules, transfers and zero maneuver penalties follow that runtime. Today's browser uses its single current scenario language.
+
 ## Explore and teach
 
 - Start with the balanced fixed-arrival route and five-second stopping/starting delays; watch buses, queues, and spacing, then adjust the setup.

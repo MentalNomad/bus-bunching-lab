@@ -176,6 +176,13 @@ be absorbed by an already ticking hold deadline. Starting delay is added after
 all service and holds to the next segment duration. Motion on that segment stays
 linear at its effective speed: these are lumped time penalties, not a physical
 acceleration model. Initial buses already traveling pay no starting penalty.
+The physical visit decision includes holds issued at the arrival timestamp and
+automatic restoration of normal service before doors open. The observation
+panel and exports count completed bypasses and their gross maneuver seconds
+(bypasses × the sum of stopping and starting delays). Passenger savings require
+a separate matched comparison. The fallback headway includes fixed door
+overhead as well as both maneuver delays. Eligible service history counts each
+bus visit once per destination even when two buses board riders together.
 Genuinely skipped stops pay neither maneuver penalty. Empty served stops and
 protected drop-offs pay both. Raw model/import defaults are zero; built-in
 lesson inputs start at five seconds each. Nonzero values

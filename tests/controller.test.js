@@ -177,6 +177,16 @@ test('missing temporal history leaves an isolated short-gap bus in normal servic
   assert.ok(sim.controller.decisions.some((d) => d.reason.includes('missing temporal history')));
 });
 
+test('equivalent fixed delays at each served stop give the same fallback hold decision', () => {
+  const deadlines = (config) => {
+    const sim = stopped(undefined, {}, config);
+    sim.buses[0].load = Array.from({ length: 20 }, (_, i) => passenger(i));
+    evaluateControllerBatch(sim, arrivals(sim));
+    return sim.buses.map((b) => b.autoHoldUntil);
+  };
+  assert.deepEqual(deadlines({ stopOverhead: 60 }), deadlines({ stoppingDelay: 60 }));
+});
+
 test('cost heuristic rejects onboard delay and counts known boarding absorbed by service', () => {
   const expensive = stopped();
   expensive.buses[0].load = Array.from({ length: 200 }, (_, i) => passenger(i));
@@ -613,6 +623,21 @@ test('service history excludes full and drop-off-only visits and counts empty us
   sim.action(0, 'normal', 1);
   recordControllerDeparture(sim, bus);
   assert.equal(Object.keys(sim.controller.history).length, 11);
+});
+
+test('interleaved boardings and departures count once per bus visit and destination', () => {
+  const sim = stopped();
+  const [a, b] = sim.buses;
+  recordControllerBoarding(sim, a, passenger(1));
+  recordControllerBoarding(sim, b, passenger(2));
+  sim.time += 3;
+  recordControllerBoarding(sim, a, passenger(3));
+  recordControllerDeparture(sim, b);
+  assert.equal(sim.controller.history['1:5'].t, 100);
+  assert.equal(sim.controller.history['1:5'].bus, b.id);
+  a.policyVisit = '1:2';
+  recordControllerBoarding(sim, a, passenger(4));
+  assert.equal(sim.controller.history['1:5'].headway, 3);
 });
 
 test('completed observed service-gap breaches are distinct from denied-opportunity breaches', () => {

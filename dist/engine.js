@@ -63,6 +63,7 @@ export class Simulation {
     this.completed = 0;
     this.transfers = 0;
     this.passedOver = 0;
+    this.bypassedStops = 0;
     this.affectedPassengers = 0;
     this.waitSum = 0;
     this.systemSum = 0;
@@ -443,11 +444,22 @@ export class Simulation {
     b.stoppingUntil = this.time + (b.servedVisit ? this.c.stoppingDelay : 0);
     b.overheadUntil = b.stoppingUntil + (b.servedVisit ? this.c.stopOverhead : 0);
   }
+  honorStopDecision(b) {
+    // The final decision at this timestamp may restore service or impose a hold.
+    if (
+      !b.servedVisit &&
+      (!b.servicePlan?.skip || Math.max(b.holdUntil, b.autoHoldUntil) > this.time)
+    ) {
+      b.servedVisit = true;
+      this.prepareStop(b);
+    }
+  }
   depart(b) {
     this.countPassedOver(b);
     recordControllerDeparture(this, b);
     const skip = !b.servedVisit && this.time === b.stopStart;
     if (skip) {
+      this.bypassedStops++;
       this.finishPlanLocation(b);
       b.phase = 'travel';
     }
@@ -492,6 +504,7 @@ export class Simulation {
   }
   startService(b) {
     if (b.service) return;
+    this.honorStopDecision(b);
     if (this.time < b.overheadUntil) {
       b.phase = 'hold';
       b.due = b.overheadUntil;
@@ -671,12 +684,17 @@ export class Simulation {
   summary() {
     return {
       ...this.passengerSummary(),
+      bypassedStops: this.bypassedStops,
+      avoidedManeuverSeconds: this.avoidedManeuverSeconds,
 
       policyDenials: this.policyDenials,
       capacityDenials: this.capacityDenials,
       autoHoldRequested: this.autoHoldRequested,
       autoHoldRealized: this.autoHoldRealized,
     };
+  }
+  get avoidedManeuverSeconds() {
+    return this.bypassedStops * (this.c.stoppingDelay + this.c.startingDelay);
   }
   random() {
     this.randomState = (Math.imul(1664525, this.randomState) + 1013904223) >>> 0;

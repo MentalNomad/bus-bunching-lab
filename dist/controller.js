@@ -277,8 +277,15 @@ function observeOpportunity(sim, bus, dest) {
   if (!sim.controller) return;
   const key = historyKey(bus.target, dest);
   const previous = sim.controller.history[key];
-  // Successive passengers on the same visit are one service opportunity.
-  if (previous?.bus === bus.id && previous.visit === visitKey(bus)) return;
+  // Co-located buses may alternate boarding. Each bus contributes at most
+  // one opportunity for a destination during its own visit.
+  const visit = visitKey(bus);
+  if (bus.observedVisit !== visit) {
+    bus.observedVisit = visit;
+    bus.observedDestinations = [];
+  }
+  if (bus.observedDestinations.includes(dest)) return;
+  bus.observedDestinations.push(dest);
   if (previous)
     sim.controller.metrics.maximumObservedEligibleServiceGap = Math.max(
       sim.controller.metrics.maximumObservedEligibleServiceGap,
@@ -321,7 +328,7 @@ function observeOpportunity(sim, bus, dest) {
     previous: previous?.t ?? null,
     headway: previous ? Math.max(0, sim.time - previous.t) : null,
     bus: bus.id,
-    visit: visitKey(bus),
+    visit,
   };
 }
 
@@ -403,7 +410,8 @@ function targetHeadway(sim, history) {
   const demand = sim.c.rate / 60;
   const dwell = demand * (sim.c.board + sim.c.debark);
   const denominator = sim.c.buses - sim.c.stops * dwell;
-  const travelBudget = sim.c.travel + (sim.c.stoppingDelay ?? 0) + (sim.c.startingDelay ?? 0);
+  const travelBudget =
+    sim.c.travel + sim.c.stopOverhead + sim.c.stoppingDelay + sim.c.startingDelay;
   return {
     seconds:
       denominator > 0

@@ -20,6 +20,10 @@ export function setupModelControls({ getExperiment, install, pause, render }) {
       'Cohort passengers who reached their final destination. Earlier completed passengers outside the cohort are excluded.',
     Unfinished:
       'Cohort passengers still waiting, boarding, riding or alighting. Their elapsed cost remains in accrued time; complete outcomes stay unavailable until all finish.',
+    'Stops bypassed · whole run':
+      'Bus visits that passed a stop without braking, boarding, alighting or holding. Counts the whole fleet from time zero.',
+    'Braking and starting time avoided · bus-seconds':
+      'Actual bypass count multiplied by the configured stopping and starting delays. This measures scheduled maneuver time avoided by vehicles. Passenger journey time also includes waiting and riding.',
     'Accrued passenger-seconds':
       'Sum of each cohort passenger’s completed journey time or elapsed time since original birth. Includes initial queue wait. Compare incomplete runs only at the same horizon and matched demand.',
     'Queue passenger-seconds':
@@ -410,6 +414,8 @@ export function setupModelControls({ getExperiment, install, pause, render }) {
       ['Cohort passengers', m.created],
       ['Completed', m.completed],
       ['Unfinished', m.unfinished],
+      ['Stops bypassed · whole run', s.bypassedStops],
+      ['Braking and starting time avoided · bus-seconds', s.avoidedManeuverSeconds],
       ['Accrued passenger-seconds', m.accruedPassengerSeconds.toFixed(1)],
       ['Queue passenger-seconds', m.queuePassengerSeconds.toFixed(1)],
       ['Onboard passenger-seconds', m.onboardPassengerSeconds.toFixed(1)],

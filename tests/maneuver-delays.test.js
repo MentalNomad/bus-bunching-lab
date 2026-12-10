@@ -75,6 +75,31 @@ test('manual restoration at a pass boundary charges the maneuver costs exactly o
   assert.equal(s.buses[0].dwell[1].v, 5);
 });
 
+test('a last-moment hold or controller restoration turns a pass into one physical stop', () => {
+  for (const instruction of ['hold', 'restore']) {
+    const s = new Simulation(config);
+    s.action(0, 'pattern', skip);
+    s.advance(29, {
+      atBoundary: () => {
+        if (instruction === 'hold') s.action(0, 'hold', 1);
+        else s.clearServicePlan(s.buses[0], 'automatic coverage restored');
+      },
+    });
+    s.advance(5);
+    assert.equal(s.buses[0].due, 48, instruction);
+    assert.equal(s.buses[0].dwell.at(-1).v, 5);
+    assert.equal(s.bypassedStops, 0);
+  }
+});
+
+test('only an actual pass contributes to the reported maneuver savings', () => {
+  const s = new Simulation(config);
+  s.action(0, 'pattern', skip);
+  s.advance(29);
+  assert.equal(s.summary().bypassedStops, 1);
+  assert.equal(s.summary().avoidedManeuverSeconds, 7);
+});
+
 test('eligible-service estimates include maneuvers and omit them for bypassed locations', () => {
   for (const pattern of [false, true]) {
     const s = new Simulation(config);

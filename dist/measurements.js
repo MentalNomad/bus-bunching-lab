@@ -212,12 +212,15 @@ export function measurementExport(sim, options = {}) {
     format: 'BusBunchingLabObservation',
     config: scalars(sim.c),
     assumptions: {
+      stoppingDelay: sim.c.stoppingDelay,
+      startingDelay: sim.c.startingDelay,
       stopOverhead: sim.c.stopOverhead ?? 0,
       capacity: sim.c.capacity ?? null,
       overtaking: sim.c.overtaking ?? true,
       provenance: String(sim.c.provenance ?? 'illustrative'),
     },
     summary: summarizeCohort(sim, options),
+    bypasses: { count: sim.bypassedStops, avoidedManeuverSeconds: sim.avoidedManeuverSeconds },
     controller: sim.controller
       ? {
           rule: 'passenger-cost',
@@ -240,9 +243,12 @@ function csvValue(value) {
 }
 
 export function measurementCSV(sim, options = {}) {
-  const { summary, passengers, modelSemantics, config, assumptions, controller } =
-    measurementExport(sim, options);
+  const { summary, passengers, bypasses, config, assumptions, controller } = measurementExport(
+    sim,
+    options,
+  );
   const metadata = [
+    ...Object.entries(bypasses).map(([key, value]) => [`bypasses.${key}`, value]),
     ...Object.entries(config).map(([key, value]) => [`config.${key}`, value]),
     ...Object.entries(assumptions).map(([key, value]) => [`assumptions.${key}`, value]),
     ['controllerRule', controller?.rule ?? 'none'],
